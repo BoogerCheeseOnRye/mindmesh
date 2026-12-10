@@ -159,7 +159,9 @@ paper/             arxiv.html, main.tex, README.md
 docs/              index.html, results.html, doc.css, bench.json, field.svg,
                    geometry.svg, API.md, CONSENT.md, NEGATIVES.md, ROADMAP.md,
                    ATTRIBUTION.md
-.github/workflows/ refresh.yml, which rewrites the snapshot and the figures from the code
+.devcontainer/     a Codespaces container: package installed, self test run, cockpit on 8080
+.github/workflows/ refresh.yml (rewrites the snapshot, bench and figures), checks.yml
+                   (tests on pull requests), publish.yml (manual PyPI release)
 ```
 
 ## Limits
