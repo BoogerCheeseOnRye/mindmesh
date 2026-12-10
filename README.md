@@ -104,7 +104,8 @@ recording --> processor --> encoder tokens --> heads --> gate --> action
 |---|---|---|
 | `mindmesh/geometry.py` | mandala-gnn | the wedge hold-out, RBF distances, angular harmonics, the gate, and the rule that an ablation ships with the claim |
 | `mindmesh/compress.py` | The Bat | ternary codes, magnitude pruning, bit packing, a lossless baseline, bytes-on-disk ratios, fidelity next to the ratio |
-| `mindmesh/router.py` | ToolRx | the deterministic hashed router, regex boosts, measured latency, top-k pruning |
+| `mindmesh/router.py`, `mindmesh/catalogue.json` | ToolRx | the deterministic hashed router, regex boosts, measured latency, top-k pruning, and the tool surface as data |
+| `mindmesh/ledger.py` | SecMesh's open question | an append-only, hash-chained log of each seal and open: one JSON object per line, each holding the hash of the line before it |
 | `mindmesh/secure.py` | SecMesh | the envelope, not the label: a consent record is the associated data of the tag, so a packet cannot be relabelled |
 | `mindmesh/cockpit.py`, `index.html`, `app.js` | SecMesh, microbot-rl, go-void | the 3D cockpit, vendored three.js, and a control loop that maps intent to a simulated command |
 | `mindmesh/signals.py`, `decode.py` | Mandala's ablation discipline | synthetic regional sources, heads trained and scored by seed, numbers printed with their caveat |
@@ -134,6 +135,12 @@ print(event["intent"], event["action"])        # left, strafe_left
 print(pipe.route("fill the bad channel from its neighbours")["selected"][0])
 
 pipe.record("session.mmz", Consent(subject="s-1", purpose="research"), phrase)
+
+from mindmesh import Ledger
+
+log = Ledger("consent.log")
+log.log_seal(Consent("s-1", "research"), b"payload", phrase)
+print(log.verify()["ok"])                       # True, unless a line was edited
 ```
 
 ## The control loop
@@ -147,9 +154,10 @@ closing; the actions are printed, not applied.
 ## The repository
 
 ```
-mindmesh/          the package: signals, geometry, compress, router, secure,
-                   decode, pipeline, cockpit, snapshot, recording, bench, cli, commands
-tests/             37 checks, no network, no data
+mindmesh/          the package: signals, geometry, compress, router, catalogue.json,
+                   secure, ledger, decode, pipeline, cockpit, snapshot, recording,
+                   bench, cli, commands
+tests/             51 checks, no network, no data
 index.html         the cockpit page, also the GitHub Pages home
 app.js, style.css  the cockpit client, no build step
 scripts/           figures.py, fetch_vendor.sh, publish.sh
@@ -194,7 +202,7 @@ the bench file and both figures on GitHub, run the `refresh` workflow by hand.
 - [paper/arxiv.html](paper/arxiv.html) - the preprint, ORCID in the author line
 - [ARCHITECTURE.md](ARCHITECTURE.md) - shapes, contracts, extension points
 - [docs/API.md](docs/API.md) - the routes and the event dictionary
-- [docs/CONSENT.md](docs/CONSENT.md) - the envelope, what it binds, what it does not
+- [docs/CONSENT.md](docs/CONSENT.md) - the envelope and the ledger, what they bind, what they do not
 - [docs/NEGATIVES.md](docs/NEGATIVES.md) - what lost, with numbers
 - [docs/ROADMAP.md](docs/ROADMAP.md) - what comes next, in order
 - [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) - every source repository and licence
