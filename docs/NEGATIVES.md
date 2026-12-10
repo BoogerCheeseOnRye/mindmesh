@@ -7,25 +7,26 @@ Kept in the open, because the useful part of an ablation is the line that lost.
 ## Geometry on a head
 
 `python -m mindmesh bench`, sixteen channels, 0.2 s envelope, four wedge rotations,
-fourteen channel-rotations scored, seed 0. The metric is squared correlation on
+fourteen channel-rotations scored, seeds 0 to 2. The table shows seed 0; the last
+column is the range over the three seeds. The metric is squared correlation on
 the held-out sector.
 
-| probe | r2 |
-|---|---|
-| position only | 0.000 |
-| position and global mean | 0.209 |
-| position, global mean, gated neighbours | **0.260** |
+| probe | r2, seed 0 | range over seeds |
+|---|---|---|
+| position only | 0.000 | 0.000 to 0.000 |
+| position and global mean | 0.209 | 0.098 to 0.218 |
+| position, global mean, gated neighbours | **0.260** | 0.238 to 0.341 |
 
 The graph is worth +0.05 r2 over a global mean. That is the whole claim, and it is
 a small one.
 
 Two biases did not pay for themselves:
 
-| variant | r2 |
-|---|---|
-| full | 0.260 |
-| **angles dropped** | **0.373** |
-| gate dropped | 0.260 |
+| variant | r2, seed 0 | range over seeds |
+|---|---|---|
+| full | 0.260 | 0.238 to 0.341 |
+| **angles dropped** | **0.373** | 0.373 to 0.435 |
+| gate dropped | 0.260 | 0.240 to 0.342 |
 
 - The angular harmonics made it **worse** at this scale, by 0.11 r2. With fourteen
   scored channels and ridge on standardised columns, cos and sin terms multiply
@@ -35,8 +36,10 @@ Two biases did not pay for themselves:
 - The RBF gate changed nothing measurable, 0.260 against 0.260. On a
   six-neighbour kNN graph the weights are close to uniform, so the gate cannot
   express much.
-- The harmonic ablation flips sign across seeds, so the honest reading is "no
-  effect worth claiming", not "angles hurt".
+- The ablation holds on every seed. An earlier note here said the effect flipped
+  sign across seeds; a three-seed sweep shows the opposite. Angles dropped is
+  higher on all three, 0.373 to 0.435 against 0.238 to 0.341, so the cost is real
+  at this scale and not one unlucky run.
 
 None of this touches real EEG. Synthetic regional sources are a stand-in.
 
