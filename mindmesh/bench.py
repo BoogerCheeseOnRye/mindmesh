@@ -2,40 +2,69 @@
 
 Every table is computed in the run that prints it. Nothing is cached from a
 different machine, and each block carries a note that says what the data is.
+
+Each table also reports a sweep over seeds. One seed can hide a weak margin, and
+an ablation that flips sign across seeds should never be quoted from a single
+run. The headline number stays seed 0 so older documents keep their meaning; the
+spread sits beside it.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import time
 
 import numpy as np
 
+DEFAULT_SEEDS = 3
 
-def geometry_table(channels: int = 16, seed: int = 0) -> dict:
+
+def geometry_table(channels: int = 16, seeds: tuple[int, ...] = (0, 1, 2)) -> dict:
     from .geometry import reconstruct_wedge
     from .signals import envelope, synthesize
 
-    session = synthesize(channels=channels, seconds=30.0, seed=seed)
-    x = envelope(session.signal, session.fs)
-    rows = {}
+    seeds = tuple(seeds) or (0,)
+    per_seed: dict[int, dict] = {}
     scored = 0
-    for name, kwargs in (
-        ("full", {}),
-        ("no_angles", {"use_angles": False}),
-        ("no_gate", {"use_gate": False}),
-    ):
-        probes = reconstruct_wedge(x, session.positions, rotations=4, **kwargs)
-        rows[name] = {p.name: round(p.r2, 4) for p in probes}
-        scored = probes[0].channels
+    device = "eeg"
+    for seed in seeds:
+        session = synthesize(channels=channels, seconds=30.0, seed=seed)
+        device = session.device
+        x = envelope(session.signal, session.fs)
+        rows = {}
+        for name, kwargs in (
+            ("full", {}),
+            ("no_angles", {"use_angles": False}),
+            ("no_gate", {"use_gate": False}),
+        ):
+            probes = reconstruct_wedge(x, session.positions, rotations=4, **kwargs)
+            rows[name] = {p.name: round(p.r2, 4) for p in probes}
+            scored = probes[0].channels
+        per_seed[seed] = rows
+
+    first = per_seed[seeds[0]]
+    spread = {
+        variant: {
+            probe: {
+                "min": round(min(per_seed[s][variant][probe] for s in seeds), 4),
+                "max": round(max(per_seed[s][variant][probe] for s in seeds), 4),
+            }
+            for probe in first[variant]
+        }
+        for variant in first
+    }
     return {
-        "device": session.device,
+        "device": device,
         "channels": channels,
         "fit": "envelope, 0.2 s windows",
         "metric": "squared correlation with the real trace",
         "scored": scored,
-        "r2": rows,
-        "note": "synthetic regional sources, 4 wedge positions, one seed",
+        "r2": first,
+        "seeds": list(seeds),
+        "per_seed": {str(s): per_seed[s] for s in seeds},
+        "spread": spread,
+        "note": "synthetic regional sources, 4 wedge positions, seed 0 headline, spread over the seeds listed",
     }
 
 
@@ -80,32 +109,35 @@ def router_table() -> dict:
     }
 
 
-def payload() -> dict:
+def payload(seeds: int = DEFAULT_SEEDS) -> dict:
     from .decode import evaluate
 
+    count = max(1, int(seeds))
     return {
-        "geometry": geometry_table(),
+        "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "geometry": geometry_table(seeds=tuple(range(count))),
         "compression": compression_table(),
-        "decoders": [evaluate("sleep"), evaluate("intent")],
+        "decoders": [evaluate("sleep", seeds=count), evaluate("intent", seeds=count)],
         "router": router_table(),
     }
 
 
 def cmd_bench(args: argparse.Namespace) -> int:
-    data = payload()
+    data = payload(seeds=getattr(args, "seeds", DEFAULT_SEEDS))
     if args.json:
         print(json.dumps(data, indent=2))
         return 0
 
-    g = data["geometry"]["r2"]["full"]
-    print("\nchannel geometry, held-out 4-channel sector")
+    geo = data["geometry"]
+    g = geo["r2"]["full"]
+    band = geo["spread"]["full"]["geometry"]
+    print(f"\nchannel geometry, held-out 4-channel sector, seeds {geo['seeds']}")
     print(f"  position  R2 {g['position']:+.3f}")
     print(f"  global    R2 {g['global']:+.3f}")
-    print(f"  geometry  R2 {g['geometry']:+.3f}")
-    print(
-        "  ablation  "
-        + "  ".join(f"{k} {v['geometry']:+.3f}" for k, v in data["geometry"]["r2"].items())
-    )
+    print(f"  geometry  R2 {g['geometry']:+.3f}  (range {band['min']:+.3f} to {band['max']:+.3f})")
+    print("  ablation  " + "  ".join(f"{k} {v['geometry']:+.3f}" for k, v in geo["r2"].items()))
+    spread = {k: v["geometry"] for k, v in geo["spread"].items()}
+    print("  spread    " + "  ".join(f"{k} {v['min']:+.3f}..{v['max']:+.3f}" for k, v in spread.items()))
 
     params = data["compression"]["rows"]["ternary"]["params"]
     print(f"\nweight compression, {params:,}-parameter encoder-shaped state")
@@ -116,7 +148,11 @@ def cmd_bench(args: argparse.Namespace) -> int:
 
     print("\ndecoders, generated sessions split by seed")
     for d in data["decoders"]:
-        print(f"  {d['kind']:<7} acc {d['accuracy']:.3f}  chance {d['chance']:.3f}")
+        s = d["spread"]
+        print(
+            f"  {d['kind']:<7} acc {d['accuracy']:.3f}  chance {d['chance']:.3f}  "
+            f"range {s['min']:.3f} to {s['max']:.3f} over {d['seeds']} seeds"
+        )
 
     r = data["router"]
     print(
@@ -125,7 +161,7 @@ def cmd_bench(args: argparse.Namespace) -> int:
     )
     for m in r["misses"]:
         print(f"  miss: {m['query']!r} -> {m['got']}")
-    print("\n" + data["compression"]["note"] + "; " + data["geometry"]["note"])
+    print("\n" + data["compression"]["note"] + "; " + geo["note"])
     print()
     return 0
 
