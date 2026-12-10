@@ -50,8 +50,11 @@ shows each stage's share of the delay.
 
 - Add the hybrid KEM (X25519 with ML-KEM-768) beside the current algorithm.
 - Add device identity signatures, borrowed from SecMesh.
-- Add a consent ledger: append-only, one entry per open, hash-chained.
-- Test what happens when an expired consent is presented. It must fail.
+- [x] Add a consent ledger: append-only, one entry per open, hash-chained
+  (`mindmesh/ledger.py`, `python -m mindmesh ledger`).
+- Test what happens when an expired consent is presented. It must fail. The
+  `expires` field is in the record and in the digest; no verifier enforces it
+  yet, so this stays open.
 
 **Done when:** an archive sealed for one purpose refuses to open under another,
 and the refusal is logged.
