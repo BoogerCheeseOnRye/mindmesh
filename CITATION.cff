@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it as below."
+title: "MindMesh: one on-device path from a brain recording to an action"
+version: 0.1.0
+date-released: 2026-12-10
+authors:
+  - family-names: BoogerCheeseOnRye
+    given-names: BoogerCheeseOnRye
+    orcid: "https://orcid.org/0009-0003-2158-8376"
+repository-code: "https://github.com/BoogerCheeseOnRye/mindmesh"
+url: "https://boogercheeseonrye.github.io/mindmesh/"
+license: MIT
+keywords:
+  - brain-computer interface
+  - universal brain model
+  - geometry
+  - quantization
+  - consent
