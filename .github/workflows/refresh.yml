@@ -47,7 +47,11 @@ jobs:
           git add snapshot.json docs/bench.json docs/field.svg docs/geometry.svg
           if git diff --cached --quiet; then
             echo "no change"
-          else
-            git commit -m "refresh snapshot, bench and figures from the code"
-            git push
+            exit 0
           fi
+          git commit -m "refresh snapshot, bench and figures from the code"
+          # Another push may have landed while this job ran. Rebase, then push,
+          # so the run does not fail on a fast-forward check.
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
