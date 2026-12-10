@@ -1,4 +1,5 @@
 {
+  "built": "2026-12-10T10:06:39Z",
   "geometry": {
     "device": "eeg",
     "channels": 16,
@@ -22,7 +23,109 @@
         "geometry": 0.2601
       }
     },
-    "note": "synthetic regional sources, 4 wedge positions, one seed"
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "per_seed": {
+      "0": {
+        "full": {
+          "position": 0.0,
+          "global": 0.2095,
+          "geometry": 0.2601
+        },
+        "no_angles": {
+          "position": 0.0,
+          "global": 0.2095,
+          "geometry": 0.373
+        },
+        "no_gate": {
+          "position": 0.0,
+          "global": 0.2095,
+          "geometry": 0.2601
+        }
+      },
+      "1": {
+        "full": {
+          "position": 0.0,
+          "global": 0.0984,
+          "geometry": 0.2379
+        },
+        "no_angles": {
+          "position": 0.0,
+          "global": 0.0984,
+          "geometry": 0.3852
+        },
+        "no_gate": {
+          "position": 0.0,
+          "global": 0.0984,
+          "geometry": 0.2403
+        }
+      },
+      "2": {
+        "full": {
+          "position": 0.0,
+          "global": 0.2176,
+          "geometry": 0.3412
+        },
+        "no_angles": {
+          "position": 0.0,
+          "global": 0.2176,
+          "geometry": 0.4345
+        },
+        "no_gate": {
+          "position": 0.0,
+          "global": 0.2176,
+          "geometry": 0.3416
+        }
+      }
+    },
+    "spread": {
+      "full": {
+        "position": {
+          "min": 0.0,
+          "max": 0.0
+        },
+        "global": {
+          "min": 0.0984,
+          "max": 0.2176
+        },
+        "geometry": {
+          "min": 0.2379,
+          "max": 0.3412
+        }
+      },
+      "no_angles": {
+        "position": {
+          "min": 0.0,
+          "max": 0.0
+        },
+        "global": {
+          "min": 0.0984,
+          "max": 0.2176
+        },
+        "geometry": {
+          "min": 0.373,
+          "max": 0.4345
+        }
+      },
+      "no_gate": {
+        "position": {
+          "min": 0.0,
+          "max": 0.0
+        },
+        "global": {
+          "min": 0.0984,
+          "max": 0.2176
+        },
+        "geometry": {
+          "min": 0.2403,
+          "max": 0.3416
+        }
+      }
+    },
+    "note": "synthetic regional sources, 4 wedge positions, seed 0 headline, spread over the seeds listed"
   },
   "compression": {
     "rows": {
@@ -86,6 +189,12 @@
           3
         ]
       ],
+      "seeds": 3,
+      "spread": {
+        "min": 0.75,
+        "max": 0.75,
+        "mean": 0.75
+      },
       "note": "generated sessions, split by seed; not a result on people"
     },
     {
@@ -116,14 +225,20 @@
           6
         ]
       ],
+      "seeds": 3,
+      "spread": {
+        "min": 0.8889,
+        "max": 0.8889,
+        "mean": 0.8889
+      },
       "note": "generated sessions, split by seed; not a result on people"
     }
   ],
   "router": {
     "catalog": 10,
     "recall_at_3": 1.0,
-    "latency_p50_us": 1938.5,
-    "latency_max_us": 2721.3,
+    "latency_p50_us": 2039.6,
+    "latency_max_us": 3199.1,
     "misses": [],
     "note": "ten authored queries; recall on your own traffic will differ"
   }
