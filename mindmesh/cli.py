@@ -23,6 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     b = sub.add_parser("bench", help="measure geometry, compression, decoders and routing")
     b.add_argument("--json", action="store_true")
+    b.add_argument("--seeds", type=int, default=3, help="how many seeds each table sweeps (default 3)")
     b.set_defaults(func=cmd_bench)
 
     r = sub.add_parser("route", help="route one request to the BCI tool catalogue")
