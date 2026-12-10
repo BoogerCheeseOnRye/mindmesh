@@ -6,6 +6,12 @@
 <title>MindMesh cockpit</title>
 <meta name="description" content="MindMesh: one on-device stack from a brain recording to an action, built on Meta's Universal Brain Model." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2338e0c0' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2338e0c0'/%3E%3C/svg%3E" />
+<link rel="canonical" href="https://boogercheeseonrye.github.io/mindmesh/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="MindMesh cockpit" />
+<meta property="og:description" content="One on-device path from a brain recording to an action: encode, decode, compress, route, seal." />
+<meta property="og:url" content="https://boogercheeseonrye.github.io/mindmesh/" />
+<meta name="twitter:card" content="summary" />
 <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -45,7 +51,7 @@
       <h2>sensor field</h2>
       <span class="mono" id="latency">-- ms</span>
     </div>
-    <div id="scene" class="scene"></div>
+    <div id="scene" class="scene" role="img" aria-label="3D sensor field: 16 electrodes on a sphere, graph edges in blue, a held-out wedge in amber, node size by amplitude."></div>
     <div class="legend">
       <span><i class="sw" style="background:#38e0c0"></i>observed</span>
       <span><i class="sw" style="background:#ffb85c"></i>held-out wedge</span>
@@ -55,7 +61,7 @@
       <h2>channel amplitude</h2>
       <span class="mono" id="residual">residual --</span>
     </div>
-    <canvas id="strip" class="strip"></canvas>
+    <canvas id="strip" class="strip" role="img" aria-label="Channel amplitude over the last few seconds, one line per channel."></canvas>
   </section>
 
   <section class="column">
@@ -95,6 +101,11 @@
     </div>
   </section>
 </main>
+
+<noscript>
+  <p class="body">This page needs JavaScript for the 3D view. The measured
+  tables work without it: <a href="./docs/results.html">results</a>.</p>
+</noscript>
 
 <footer class="foot">
   <span id="footerNote">encoder: hash stand-in · signals: synthetic · numbers measured, not claimed</span>
