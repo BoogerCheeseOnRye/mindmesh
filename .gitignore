@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+*.mmz
+*.sealed
+model_report.json
+runs/
+
+# local screenshot of the live cockpit; the repo ships docs/field.svg instead
+/docs/cockpit.png
+
+# vendored by scripts/fetch_vendor.sh, restored after clone
+/vendor/

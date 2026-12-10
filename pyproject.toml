@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mindmesh"
+version = "0.1.0"
+description = "On-device brain-computer interface stack: encode, decode, compress, route and seal brain recordings"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "BoogerCheeseOnRye" }]
+dependencies = ["numpy>=1.23"]
+
+[project.optional-dependencies]
+ubm = ["universal-brain"]
+crypto-check = ["cryptography>=42"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+mindmesh = "mindmesh.cli:main"
+
+[tool.setuptools]
+packages = ["mindmesh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
