@@ -1,8 +1,9 @@
 name: refresh
 
-# Regenerate the recorded cockpit run, the bench file and both figures from the
-# code, then commit them. The published site reads snapshot.json, so this is how
-# the site stays in step with the code. Run it by hand after a change:
+# Regenerate the recorded cockpit run, the bench file, both figures and the
+# results page from the code, then commit them. The published site reads
+# snapshot.json, so this is how the site stays in step with the code. Run it by
+# hand after a change:
 #
 #   gh workflow run refresh
 #
@@ -37,14 +38,14 @@ jobs:
       - name: Bake the recording
         run: python -m mindmesh snapshot --steps 16
 
-      - name: Draw the figures
+      - name: Draw the figures and the results page
         run: python scripts/figures.py
 
       - name: Commit if anything moved
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add snapshot.json docs/bench.json docs/field.svg docs/geometry.svg
+          git add snapshot.json docs/bench.json docs/field.svg docs/geometry.svg docs/results.html
           if git diff --cached --quiet; then
             echo "no change"
             exit 0
