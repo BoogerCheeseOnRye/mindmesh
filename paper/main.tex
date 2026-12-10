@@ -1,0 +1,86 @@
+% MindMesh preprint. Build with: pdflatex main.tex (twice).
+% The HTML page paper/arxiv.html carries the same numbers.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\title{MindMesh: one on-device path from a brain recording to an action}
+\author{BoogerCheeseOnRye\\
+ORCID \href{https://orcid.org/0009-0003-2158-8376}{0009-0003-2158-8376}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A brain-computer interface stack usually arrives as a foundation model, a
+decoder, a transport and a screen, each with its own runtime. This note
+describes one stack that runs on a laptop: an encoder, a geometry-aware channel
+graph for drop-out, a ternary codec, a deterministic router and a consent-bound
+archive. Every number comes from one bench run on synthetic signals. The
+headline is modest: the graph is worth about 0.05 squared correlation over a
+global mean, and the angular term that helped an earlier drawing project hurts
+here.
+\end{abstract}
+
+\section{System}
+Five stages, one process. A two-second window is band-passed into five bands,
+encoded into patch tokens, decoded by two small heads, routed to one of ten
+tools, and optionally sealed with a consent record. The geometry stage
+reconstructs held-out channels from their neighbours. A confidence gate below
+0.5 holds the action rather than guessing.
+
+\section{Results}
+
+\begin{table}[h]
+\centering
+\caption{Held-out 4-channel sector, squared correlation, four wedge rotations,
+synthetic regional sources, seed 0.}
+\begin{tabular}{lr}
+\toprule
+probe & $r^2$ \\
+\midrule
+position only & 0.000 \\
+position + global mean & 0.209 \\
+position + global mean + gated neighbours & \textbf{0.260} \\
+\midrule
+angles dropped & 0.373 \\
+gate dropped & 0.260 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Codec and heads. Ternary on encoder-shaped random weights; decoders on
+generated sessions held out by seed.}
+\begin{tabular}{ll}
+\toprule
+what & result \\
+\midrule
+ternary & 20.5x, 1.56 bits/weight, cosine 0.962 \\
+sparse & 4.5x \\
+lossless & 2.2x \\
+sleep stage & 0.75 accuracy (chance 0.25) \\
+motor intent & 0.89 accuracy (chance 0.33) \\
+router, 10 tools & 1.00 recall@3, 1.95 ms p50 \\
+sealed record & 27 B to 381 B, digest 2f7e3f64dcf23188 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What did not work}
+Angular harmonics cost 0.11 $r^2$ at this scale and flip sign across seeds. The
+RBF gate changed nothing on a six-neighbour graph. Per-channel intercepts fit
+the observed channels and broke the held-out ones. A raw 200 Hz envelope swung
+from $+0.45$ to $-6.0$ across seeds.
+
+\section{Limits}
+Synthetic signals, one seed, 16 channels. The codec numbers are weight-space
+only; accuracy after decompression is unmeasured. No clinical claim, no real
+participant, no NeuralBench result.
+
+\section*{References}
+Banville et al., Universal Brain Model, 2026. RFC 8439, ChaCha20 and Poly1305.
+Earlier repositories by the same author, listed in ATTRIBUTION.md.
+
+\end{document}
