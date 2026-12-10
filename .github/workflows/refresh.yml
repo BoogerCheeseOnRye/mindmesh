@@ -1,17 +1,16 @@
 name: refresh
 
 # Regenerate the recorded cockpit run, the bench file and both figures from the
-# code, then commit them. The published site reads snapshot.json, so this is the
-# only way the site can drift from the code: it cannot, because one run writes
-# both.
+# code, then commit them. The published site reads snapshot.json, so this is how
+# the site stays in step with the code. Run it by hand after a change:
+#
+#   gh workflow run refresh
+#
+# It is not on a push trigger on purpose: a push that breaks the package would
+# mail a failure, and the site would be unchanged anyway.
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "mindmesh/**"
-      - "scripts/figures.py"
 
 permissions:
   contents: write
@@ -28,6 +27,9 @@ jobs:
 
       - name: Install
         run: pip install -e .
+
+      - name: Prepare the docs folder
+        run: mkdir -p docs
 
       - name: Measure
         run: python -m mindmesh bench --json > docs/bench.json
