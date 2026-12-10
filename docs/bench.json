@@ -1,0 +1,130 @@
+{
+  "geometry": {
+    "device": "eeg",
+    "channels": 16,
+    "fit": "envelope, 0.2 s windows",
+    "metric": "squared correlation with the real trace",
+    "scored": 14,
+    "r2": {
+      "full": {
+        "position": 0.0,
+        "global": 0.2095,
+        "geometry": 0.2601
+      },
+      "no_angles": {
+        "position": 0.0,
+        "global": 0.2095,
+        "geometry": 0.373
+      },
+      "no_gate": {
+        "position": 0.0,
+        "global": 0.2095,
+        "geometry": 0.2601
+      }
+    },
+    "note": "synthetic regional sources, 4 wedge positions, one seed"
+  },
+  "compression": {
+    "rows": {
+      "ternary": {
+        "bits_per_weight": 1.56,
+        "ratio": 20.51,
+        "cosine": 0.9624,
+        "params": 1197568
+      },
+      "sparse": {
+        "bits_per_weight": 7.111,
+        "ratio": 4.5,
+        "cosine": 0.6158,
+        "params": 1197568
+      },
+      "lossless": {
+        "bits_per_weight": 14.761,
+        "ratio": 2.17,
+        "cosine": 1.0,
+        "params": 1197568
+      }
+    },
+    "note": "encoder-shaped random weights, not Meta's checkpoint"
+  },
+  "decoders": [
+    {
+      "kind": "sleep",
+      "labels": [
+        "wake",
+        "light",
+        "deep",
+        "rem"
+      ],
+      "train": 72,
+      "test": 24,
+      "accuracy": 0.75,
+      "chance": 0.25,
+      "confusion": [
+        [
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          3
+        ]
+      ],
+      "note": "generated sessions, split by seed; not a result on people"
+    },
+    {
+      "kind": "intent",
+      "labels": [
+        "rest",
+        "left",
+        "right"
+      ],
+      "train": 54,
+      "test": 18,
+      "accuracy": 0.8889,
+      "chance": 0.3333,
+      "confusion": [
+        [
+          5,
+          0,
+          1
+        ],
+        [
+          1,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          6
+        ]
+      ],
+      "note": "generated sessions, split by seed; not a result on people"
+    }
+  ],
+  "router": {
+    "catalog": 10,
+    "recall_at_3": 1.0,
+    "latency_p50_us": 1938.5,
+    "latency_max_us": 2721.3,
+    "misses": [],
+    "note": "ten authored queries; recall on your own traffic will differ"
+  }
+}

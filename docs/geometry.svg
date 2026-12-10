@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 338" width="620" height="338" role="img"
+ aria-label="Held-out sector reconstruction r-squared for four probes.">
+<rect width="620" height="338" fill="#fdfcf9"/>
+<text x="24" y="34" font-family="ui-monospace, monospace" font-size="12" fill="#5b6570"
+ letter-spacing="1.5">HELD-OUT SECTOR r², FOUR WEDGE ROTATIONS</text>
+<text x="24" y="76" font-family="Georgia, serif" font-size="14" fill="#131517">position only</text>
+<rect x="230" y="62" width="0.0" height="16" fill="#2fb59b" rx="2"/>
+<text x="238.0" y="76" font-family="ui-monospace, monospace" font-size="13" fill="#131517">0.000</text>
+<text x="24" y="130" font-family="Georgia, serif" font-size="14" fill="#131517">position + global</text>
+<rect x="230" y="116" width="185.3" height="16" fill="#2fb59b" rx="2"/>
+<text x="423.3" y="130" font-family="ui-monospace, monospace" font-size="13" fill="#131517">0.209</text>
+<text x="24" y="184" font-family="Georgia, serif" font-size="14" fill="#131517">+ gated neighbours</text>
+<rect x="230" y="170" width="230.1" height="16" fill="#2fb59b" rx="2"/>
+<text x="468.1" y="184" font-family="ui-monospace, monospace" font-size="13" fill="#131517">0.260</text>
+<text x="24" y="238" font-family="Georgia, serif" font-size="14" fill="#131517">angles dropped</text>
+<rect x="230" y="224" width="330.0" height="16" fill="#d8873a" rx="2"/>
+<text x="568.0" y="238" font-family="ui-monospace, monospace" font-size="13" fill="#131517">0.373</text>
+<text x="24" y="320" font-family="ui-monospace, monospace" font-size="11" fill="#5b6570">measured: docs/bench.json</text>
+</svg>
