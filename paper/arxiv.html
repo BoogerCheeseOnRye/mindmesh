@@ -68,6 +68,11 @@ with RBF weights, per-edge angular harmonics and a learned gate. It reconstructs
 a held-out sector of channels from the rest.</p>
 <p><strong>Router.</strong> Feature hashing over tool descriptions, cosine
 similarity, regex boosts. Ten tools, no model, no key, no network.</p>
+<p><strong>Catalogue and ledger.</strong> The tool surface is a JSON file, checked
+at import, so a new tool changes no Python. Each seal or open can be appended to
+a hash-chained log: one JSON object per line, each holding the hash of the line
+before it, so a changed line breaks every hash after it.</p>
+
 <p><strong>Seal.</strong> ChaCha20-Poly1305 with the consent record as the
 associated data, so a packet cannot be relabelled for another purpose.</p>
 <p><strong>Gate.</strong> Any intent confidence below 0.5 becomes
