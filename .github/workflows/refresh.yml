@@ -1,0 +1,51 @@
+name: refresh
+
+# Regenerate the recorded cockpit run, the bench file and both figures from the
+# code, then commit them. The published site reads snapshot.json, so this is the
+# only way the site can drift from the code: it cannot, because one run writes
+# both.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mindmesh/**"
+      - "scripts/figures.py"
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Measure
+        run: python -m mindmesh bench --json > docs/bench.json
+
+      - name: Bake the recording
+        run: python -m mindmesh snapshot --steps 16
+
+      - name: Draw the figures
+        run: python scripts/figures.py
+
+      - name: Commit if anything moved
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshot.json docs/bench.json docs/field.svg docs/geometry.svg
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "refresh snapshot, bench and figures from the code"
+            git push
+          fi
