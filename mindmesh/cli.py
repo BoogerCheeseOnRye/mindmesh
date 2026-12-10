@@ -1,4 +1,4 @@
-"""Command line: bench, route, seal, compress, selftest, snapshot, demo.
+"""Command line: bench, route, seal, ledger, compress, selftest, snapshot, demo.
 
     python -m mindmesh bench      # every number measured in this run
     python -m mindmesh selftest   # six fast checks, no pytest
@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("route", help="route one request to the BCI tool catalogue")
     r.add_argument("query")
     r.add_argument("--top-k", type=int, default=3)
+    r.add_argument("--catalogue", help="route over another catalogue JSON file")
     r.set_defaults(func=commands.route)
 
     s = sub.add_parser("seal", help="seal a file with a consent record")
@@ -39,6 +40,17 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out")
     s.add_argument("--check", action="store_true")
     s.set_defaults(func=commands.seal_file)
+
+    lg = sub.add_parser("ledger", help="append to, or verify, the hash-chained consent log")
+    lg.add_argument("path", help="the JSON Lines log, created if absent")
+    lg.add_argument("--append", action="store_true", help="write one entry instead of verifying")
+    lg.add_argument("--action", default="open", choices=("seal", "open", "refuse", "revoke", "export"))
+    lg.add_argument("--subject", default="subject-1")
+    lg.add_argument("--purpose", default="research")
+    lg.add_argument("--digest", default="", help="the consent digest the event concerns")
+    lg.add_argument("--payload-sha256", default="", dest="payload_sha256")
+    lg.add_argument("--note", default="")
+    lg.set_defaults(func=commands.ledger)
 
     c = sub.add_parser("compress", help="compress an .npz state dict")
     c.add_argument("path")
