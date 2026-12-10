@@ -23,6 +23,9 @@ mindmesh = "mindmesh.cli:main"
 [tool.setuptools]
 packages = ["mindmesh"]
 
+[tool.setuptools.package-data]
+mindmesh = ["catalogue.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
