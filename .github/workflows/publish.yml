@@ -1,12 +1,14 @@
 name: publish
 
-# Manual only. Before the first run, add a trusted publisher on PyPI:
+# Manual only. Two ways to authenticate, both handled by this file:
 #
-#   PyPI -> Your projects -> Publishing -> Add a new pending publisher
-#   owner: BoogerCheeseOnRye, repository: mindmesh, workflow: publish.yml,
-#   environment: pypi
-#
-# Trusted publishing needs no token and no secret in the repository.
+#   1. API token (no PyPI publisher matching needed). Create a token at
+#      https://pypi.org/manage/account/token/ with the "Entire account"
+#      scope, then add it in the repository under Settings -> Secrets and
+#      variables -> Actions as PYPI_API_TOKEN. The name must be exact.
+#   2. Trusted publisher (no secret). Add a pending publisher on PyPI:
+#      project mindmesh-bci, owner BoogerCheeseOnRye, repository mindmesh,
+#      workflow publish.yml, environment pypi. Used when the secret is empty.
 
 on:
   workflow_dispatch:
@@ -46,4 +48,8 @@ jobs:
           name: dist
           path: dist/
 
+      # An empty secret falls back to trusted publishing.
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          attestations: false
