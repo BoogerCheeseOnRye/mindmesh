@@ -1,4 +1,4 @@
-"""Single-shot commands: route, seal, compress, snapshot, demo."""
+"""Single-shot commands: route, seal, ledger, compress, snapshot, demo."""
 
 from __future__ import annotations
 
@@ -11,8 +11,30 @@ import numpy as np
 def route(args: argparse.Namespace) -> int:
     from .router import NeuroRouter
 
-    print(json.dumps(NeuroRouter().route(args.query, top_k=args.top_k).as_dict(), indent=2))
+    path = getattr(args, "catalogue", None)
+    router = NeuroRouter.from_catalogue(path, top_k=args.top_k) if path else NeuroRouter(top_k=args.top_k)
+    print(json.dumps(router.route(args.query).as_dict(), indent=2))
     return 0
+
+
+def ledger(args: argparse.Namespace) -> int:
+    from .ledger import Ledger
+
+    log = Ledger(args.path)
+    if args.append:
+        entry = log.append(
+            args.action,
+            subject=args.subject,
+            purpose=args.purpose,
+            consent_digest=args.digest,
+            payload_sha256=args.payload_sha256,
+            note=args.note,
+        )
+        print(json.dumps(entry, indent=2))
+        return 0
+    report = log.verify()
+    print(json.dumps({**report, "path": args.path}, indent=2))
+    return 0 if report["ok"] else 1
 
 
 def seal_file(args: argparse.Namespace) -> int:
