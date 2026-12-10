@@ -1,1 +1,0 @@
-MindMesh writes its own figures. This file only checks that the publish path works.
