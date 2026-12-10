@@ -1,0 +1,40 @@
+name: checks
+
+# Pull requests and manual runs only. A push run would mail a failure for every
+# half-finished commit, and the branch is worked on directly.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install
+        run: pip install -e '.[dev,crypto-check]'
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Self test
+        run: python -m mindmesh selftest
+
+      - name: Build a small snapshot
+        run: python -m mindmesh snapshot --out /tmp/s.json --steps 2
+
+      - name: Draw the figures
+        run: python scripts/figures.py
