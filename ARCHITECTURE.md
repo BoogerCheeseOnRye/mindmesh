@@ -8,8 +8,8 @@ the pipeline already computed.
 
 ```
 recording --> signals --> decode --> geometry --> router --> seal
-                 |          |           |
-                 |          |           +--> cockpit (SSE and static)
+                 |          |           |                        |
+                 |          |           +--> cockpit (SSE)      +--> ledger (hash-chained)
                  |          +--> tokens (encoder or hash stand-in)
                  +--> sealed record (consent-bound)
 ```
@@ -24,6 +24,8 @@ recording --> signals --> decode --> geometry --> router --> seal
 | encoder tokens | channels by patches by 768 | the real model; the stand-in keeps the width |
 | envelope | windows by channels | 0.2 s RMS, the geometry input |
 | sealed record | bytes | magic, header JSON, body and tag |
+| catalogue | JSON | tools with name, description, triggers, boost, runs_on |
+| ledger | JSON Lines | one entry per event, each holding the hash before it |
 
 ## Contracts
 
@@ -35,7 +37,13 @@ recording --> signals --> decode --> geometry --> router --> seal
   consent object is canonical JSON and is the associated data of the tag, so one
   changed field fails the check.
 - **Router.** The same text returns the same tools in the same order. No network,
-  no model, no key.
+  no model, no key. The tools come from `mindmesh/catalogue.json`, checked at
+  import: unique names, non-empty descriptions, regexes that compile, and demo
+  queries that expect a tool in the file.
+- **Ledger.** One JSON object per line, and each line holds the hash of the line
+  before it. Appending never rewrites a line. `verify()` recomputes the chain
+  and returns a report instead of raising, so a checker can print the problems.
+  The payload never enters the log, only its SHA-256.
 
 ## Decisions
 
