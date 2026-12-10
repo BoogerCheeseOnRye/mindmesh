@@ -54,11 +54,13 @@ The code here is MIT. MindMesh never ships the weights.
 
 ## Measured, not claimed
 
-`python -m mindmesh bench`. Sixteen channels, one seed, one machine.
+`python -m mindmesh bench`. Sixteen channels, three seeds, one machine. Seed 0 is
+the headline number; the range over seeds sits beside every table in
+[`docs/results.html`](https://boogercheeseonrye.github.io/mindmesh/docs/results.html).
 
 | what | result |
 |---|---|
-| reconstruct a held-out channel from neighbours | **0.260** r2, against 0.209 for a global mean and 0.000 for position alone |
+| reconstruct a held-out channel from neighbours | **0.260** r2, against 0.209 for a global mean and 0.000 for position alone. Across seeds 0 to 2 the range is 0.238 to 0.341 |
 | ternary encode of an encoder-shaped state | **20.5x**, 1.56 bits per weight, cosine 0.962 |
 | sparse encode of the same state | 4.5x |
 | fp16 with zlib, the lossless baseline | 2.2x |
@@ -79,6 +81,9 @@ What those numbers are not:
 - The geometry probe scores **squared correlation**, not variance explained.
   Channels differ in level for boring reasons, and a level offset should not
   decide whether a reconstruction carries the trace.
+- Dropping the angular terms scores **higher** than keeping them, 0.373 to 0.435
+  against 0.238 to 0.341 across the same three seeds. That order holds on every
+  seed, so it is a result, not a bad run. It is listed in `docs/NEGATIVES.md`.
 
 ## What is in the box
 
