@@ -130,6 +130,11 @@ router, ten tools & 1.00 recall@3, 1.95\,ms p50, 2.64\,ms max \\
 \end{tabular}
 \end{table}
 
+Each table is measured on seeds 0 to 2, and the headline value is seed 0. The
+range over seeds is on the results page. The ablation order is the same on every
+seed: dropping the angular terms scores higher, 0.373 to 0.435 against 0.238 to
+0.341, so that negative result does not depend on one run.
+
 \begin{table}[h]
 \centering
 \caption{Sealed envelope, measured on disk.}
