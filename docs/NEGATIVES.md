@@ -77,7 +77,9 @@ graph and drops the distance weight.
    20.5x at cosine 0.962 on random weights; fidelity on trained weights is
    unknown.
 4. Does the consent envelope survive a real key-management flow? It binds a record
-   and refuses a relabel; it does not rotate keys, revoke access or hold a ledger.
+   and refuses a relabel. `mindmesh/ledger.py` now writes a hash-chained log of
+   each seal or open, but nothing rotates or revokes a key, and the log is not
+   notarised: a person who can rewrite the whole file can rebuild the chain.
 
 ## Not claimed
 
