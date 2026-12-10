@@ -179,18 +179,34 @@ class IntentDecoder:
         }
 
 
-def evaluate(kind: str = "sleep", per_class: int = 24) -> dict:
-    """Held-out accuracy and confusion matrix for one head."""
+def evaluate(kind: str = "sleep", per_class: int = 24, seeds: int = 1) -> dict:
+    """Held-out accuracy and confusion matrix for one head.
+
+    ``seeds`` fits the head that many times with different starting weights and
+    reports the range. One initialisation can flatter a head whose margin is
+    thin, so the spread belongs next to the score.
+    """
     x, y, labels = make_dataset(kind, per_class=per_class)
     xtr, ytr, xte, yte = _split(x, y)
-    head = SoftmaxHead(labels).fit(xtr, ytr)
+    scores: list[float] = []
+    head: SoftmaxHead | None = None
+    for seed in range(max(1, int(seeds))):
+        head = SoftmaxHead(labels, seed=seed).fit(xtr, ytr)
+        scores.append(round(head.score(xte, yte), 4))
+    assert head is not None
     return {
         "kind": kind,
         "labels": list(labels),
         "train": int(len(ytr)),
         "test": int(len(yte)),
-        "accuracy": round(head.score(xte, yte), 4),
+        "accuracy": scores[0],
         "chance": round(1.0 / len(labels), 4),
         "confusion": head.confusion(xte, yte).tolist(),
+        "seeds": len(scores),
+        "spread": {
+            "min": min(scores),
+            "max": max(scores),
+            "mean": round(float(sum(scores) / len(scores)), 4),
+        },
         "note": "generated sessions, split by seed; not a result on people",
     }
