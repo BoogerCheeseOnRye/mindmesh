@@ -42,19 +42,55 @@ laptop with no hardware.
 - Seal: 27 bytes to 381 bytes, digest 2f7e3f64dcf23188.
 
 These are generated signals and random weights. They check the wiring, not
-people.
+people. The codec numbers are weight-space only: whether a compressed encoder
+still decodes is unmeasured, and would need the real checkpoint.
 
-## Modules
+## What is in the box
 
-- `mindmesh/geometry.py` from mandala-gnn: the wedge hold-out, RBF distances,
-  angular harmonics, the gate.
-- `mindmesh/compress.py` from The Bat: ternary codes, pruning, bit packing, a
-  lossless baseline, fidelity beside the ratio.
-- `mindmesh/router.py` from ToolRx: a deterministic hashed router with measured
-  latency.
-- `mindmesh/secure.py` from SecMesh: the consent envelope, where the consent
-  record is the associated data of the tag.
-- `mindmesh/cockpit.py`, `app.js`: the 3D cockpit and the control loop.
+```
+recording --> processor --> encoder tokens --> heads --> gate --> action
+                  |              |
+                  |              +--> geometry probe (r2, live)
+                  |              +--> compress (ternary, sparse)
+                  +--> seal (consent-bound archive)
+```
+
+| module | from | what was kept |
+|---|---|---|
+| `geometry.py` | mandala-gnn | wedge hold-out, RBF distances, angular harmonics, the gate, and the rule that an ablation ships with the claim |
+| `compress.py` | The Bat | ternary codes, pruning, bit packing, a lossless baseline, fidelity beside the ratio |
+| `router.py` | ToolRx | a deterministic hashed router with measured latency |
+| `secure.py` | SecMesh | the consent envelope, where the consent record is the associated data of the tag |
+| `cockpit.py`, `app.js` | SecMesh, microbot-rl, go-void | the 3D cockpit and a control loop that maps intent to a simulated command |
+| `signals.py`, `decode.py` | Mandala | synthetic regional sources, heads trained and scored by seed |
+
+What was dropped: the hand-drawn lattices (their own results said they earned
+nothing over random edges), the 51.94x headline (one classifier with a trained
+mask), the sub-millisecond routing claim (retracted), and the post-quantum label
+(the file format reserves the field, this release has no KEM).
+
+## Library use
+
+```python
+from mindmesh import Pipeline, Consent
+
+pipe = Pipeline(channels=16, device="eeg")
+event = pipe.step()
+print(event["intent"], event["action"])
+
+print(pipe.route("fill the bad channel from its neighbours")["selected"][0])
+```
+
+Intent maps to an action: rest holds, left and right strafe, and any confidence
+below 0.5 holds. That is the seam for a real sink.
+
+## Limits
+
+- Synthetic signals everywhere. No real recording is bundled.
+- The stand-in encoder has no learned knowledge, and the interface says so.
+- One seed, sixteen channels. Enough to test the code, not enough to make a
+  claim about people.
+- Not a medical device, and not for any decision about a person.
 
 ## Docs
 
