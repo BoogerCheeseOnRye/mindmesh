@@ -1,5 +1,5 @@
-% MindMesh preprint. Build with: pdflatex main.tex (twice).
-% The HTML page paper/arxiv.html carries the same numbers.
+% MindMesh preprint. Build with: pdflatex main.tex (twice, for the references).
+% The HTML page paper/arxiv.html carries the same sections and numbers.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{booktabs}
@@ -13,36 +13,99 @@ ORCID \href{https://orcid.org/0009-0003-2158-8376}{0009-0003-2158-8376}}
 
 \begin{abstract}
 A brain-computer interface stack usually arrives as a foundation model, a
-decoder, a transport and a screen, each with its own runtime. This note
-describes one stack that runs on a laptop: an encoder, a geometry-aware channel
-graph for drop-out, a ternary codec, a deterministic router and a consent-bound
-archive. Every number comes from one bench run on synthetic signals. The
-headline is modest: the graph is worth about 0.05 squared correlation over a
-global mean, and the angular term that helped an earlier drawing project hurts
-here.
+decoder, a transport and a screen, each with its own runtime and its own claim.
+This note describes one stack that runs in one Python process on a laptop: an
+encoder, a geometry-aware channel graph for drop-out, a ternary codec for size, a
+deterministic router for tool choice, and a consent-bound archive for sharing.
+Every number below is printed by \texttt{python -m mindmesh bench} in a single
+run, on signals the repository generates itself. The headline is modest and
+stated as such. The channel graph is worth about 0.05 squared correlation over a
+global mean. The angular term that helped in an earlier drawing project hurts
+here. The codec reaches 20.5$\times$ on encoder-shaped weights without any
+evidence that a compressed encoder still decodes.
 \end{abstract}
 
+\section{Why one stack}
+A recording is a matrix. A decode is a small head. A transport is a container. A
+screen is a page. Each of these is simple alone, and most failures appear at the
+joins: a token width nobody checked, a confidence value nobody gated, a number in
+a slide that no script can print again.
+
+MindMesh keeps the joins thin. One pipeline object produces one dictionary per
+step. The command line, the tests, the 3D cockpit and the recorded replay all
+read that dictionary, so the demo cannot drift from the code. The site is served
+from the same repository as the package, and the snapshot it replays is written
+by the same code.
+
 \section{System}
-Five stages, one process. A two-second window is band-passed into five bands,
-encoded into patch tokens, decoded by two small heads, routed to one of ten
-tools, and optionally sealed with a consent record. The geometry stage
-reconstructs held-out channels from their neighbours. A confidence gate below
-0.5 holds the action rather than guessing.
+Six stages, one object: signals, decode, geometry, router, seal, and the control
+gate. A two-second window is band-passed into five bands, encoded into patch
+tokens, decoded by two small heads, routed to one of ten tools, and optionally
+sealed with a consent record.
+
+\textbf{Signals.} Synthetic regional sources over a scalp layout, at 200\,Hz for
+EEG and MEG, 500\,Hz for iEEG, 5\,Hz for fNIRS and 1\,Hz for fMRI. The sources
+are smooth over the cap, which is what makes reconstruction possible at all.
+
+\textbf{Decode.} Five bands per channel, log absolute and log relative power,
+then a small softmax head. Sessions are split by seed.
+
+\textbf{Geometry.} A $k$-nearest-neighbour graph over electrode positions, with
+RBF weights, per-edge angular harmonics and a learned gate.
+
+\textbf{Router.} Feature hashing over tool descriptions, cosine similarity and
+regex boosts. Ten tools, no model, no key, no network.
+
+\textbf{Seal.} ChaCha20-Poly1305 with the consent record as the associated data,
+so a packet cannot be relabelled for another purpose.
+
+\textbf{Gate.} Any intent confidence below 0.5 becomes \texttt{hold}. A control
+loop must fail to a safe action, and the event log records why.
+
+\section{Method}
+\textbf{Held-out wedge.} A random channel split leaks, because a held-out channel
+keeps its neighbours. MindMesh holds out one contiguous angular sector instead,
+four channels of sixteen, and rotates the sector to fourteen positions. Each
+rotation gets its own fit.
+
+\textbf{Metric.} Squared correlation between the predicted trace and the real one,
+per channel, then averaged. Not variance explained: channels differ in level for
+boring reasons, and a level offset should not decide whether a reconstruction
+carries the trace.
+
+\textbf{Three probes.} \emph{Position} uses the channel's own coordinates only.
+\emph{Global} adds the mean of the observed channels. \emph{Geometry} uses gated
+neighbours plus the angular edge bias. The readout is shared across channels and
+sees only time-varying neighbour summaries.
+
+\textbf{Two controls.} Dropping the angles keeps the graph and the gate. Dropping
+the gate keeps the graph and sets every edge weight to one.
 
 \section{Results}
 
 \begin{table}[h]
 \centering
-\caption{Held-out 4-channel sector, squared correlation, four wedge rotations,
-synthetic regional sources, seed 0.}
+\caption{Held-out sector, squared correlation, fourteen channel rotations, seed
+0. Generated signals.}
 \begin{tabular}{lr}
 \toprule
 probe & $r^2$ \\
 \midrule
 position only & 0.000 \\
-position + global mean & 0.209 \\
-position + global mean + gated neighbours & \textbf{0.260} \\
+position and global mean & 0.209 \\
+position, global mean, gated neighbours & \textbf{0.260} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Ablation of the two biases. Same split, same seed.}
+\begin{tabular}{lr}
+\toprule
+variant & $r^2$ \\
 \midrule
+full & 0.260 \\
 angles dropped & 0.373 \\
 gate dropped & 0.260 \\
 \bottomrule
@@ -51,33 +114,70 @@ gate dropped & 0.260 \\
 
 \begin{table}[h]
 \centering
-\caption{Codec and heads. Ternary on encoder-shaped random weights; decoders on
-generated sessions held out by seed.}
+\caption{Codec, heads and router. Ternary, sparse and lossless on random weights
+with the encoder's shapes; decoders on sessions split by seed.}
 \begin{tabular}{ll}
 \toprule
 what & result \\
 \midrule
-ternary & 20.5x, 1.56 bits/weight, cosine 0.962 \\
-sparse & 4.5x \\
-lossless & 2.2x \\
+ternary & 20.5$\times$, 1.56 bits/weight, cosine 0.962 \\
+sparse & 4.5$\times$ \\
+fp16 with zlib & 2.2$\times$ \\
 sleep stage & 0.75 accuracy (chance 0.25) \\
 motor intent & 0.89 accuracy (chance 0.33) \\
-router, 10 tools & 1.00 recall@3, 1.95 ms p50 \\
-sealed record & 27 B to 381 B, digest 2f7e3f64dcf23188 \\
+router, ten tools & 1.00 recall@3, 1.95\,ms p50, 2.64\,ms max \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Sealed envelope, measured on disk.}
+\begin{tabular}{lr}
+\toprule
+part & bytes \\
+\midrule
+magic and length & 11 \\
+header JSON & 327 \\
+payload & 27 \\
+tag & 16 \\
+total & 381 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{What did not work}
-Angular harmonics cost 0.11 $r^2$ at this scale and flip sign across seeds. The
-RBF gate changed nothing on a six-neighbour graph. Per-channel intercepts fit
-the observed channels and broke the held-out ones. A raw 200 Hz envelope swung
-from $+0.45$ to $-6.0$ across seeds.
+\textbf{Angular harmonics.} They cost 0.11 $r^2$ at this scale. With fourteen
+scored channels and ridge on standardised columns, cos and sin terms multiply the
+same neighbour signal and mostly add variance. The earlier drawing project found
+the opposite, where angles were worth six times more than distances.
+
+\textbf{The distance gate.} It changed nothing measurable, 0.260 against 0.260.
+On a six-neighbour graph the weights are close to uniform.
+
+\textbf{The raw envelope.} The first probe reconstructed the absolute signal at
+200\,Hz and swung from $+0.45$ to $-6.0$ across seeds. It was replaced by a
+0.2\,s RMS envelope and squared correlation.
+
+\textbf{Per-target features and per-channel intercepts.} Columns for held-out
+targets were never fit and stayed at zero. Per-channel constants fit the observed
+channels and made held-out predictions worse.
+
+The harmonic ablation also flips sign across seeds. The honest reading is "no
+effect worth claiming", not "angles hurt".
 
 \section{Limits}
-Synthetic signals, one seed, 16 channels. The codec numbers are weight-space
-only; accuracy after decompression is unmeasured. No clinical claim, no real
-participant, no NeuralBench result.
+Synthetic signals, one seed, sixteen channels, three to four held-out channels per
+rotation. This is enough to test the code and not enough to make a claim about
+people. The codec numbers are weight-space only. The static site replays a
+recording because it cannot run Python, and it says so in its status line. Nothing
+here is a medical device.
+
+\section{Reproducibility}
+Every number is one command away. The bench writes \texttt{docs/bench.json}, the
+figures are drawn from one pipeline step, and the recorded replay is written by
+\texttt{python -m mindmesh snapshot}. The refresh workflow runs all three and
+commits the result. Tests: 27 checks, no network, no dataset, no GPU.
 
 \section*{References}
 Banville et al., Universal Brain Model, 2026. RFC 8439, ChaCha20 and Poly1305.
