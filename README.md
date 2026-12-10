@@ -16,6 +16,9 @@ runs and tests on a laptop with no download and no hardware.
 
 **Code:** <https://github.com/BoogerCheeseOnRye/mindmesh>
 
+**Package:** <https://pypi.org/project/mindmesh-bci/> - `pip install mindmesh-bci`,
+then `import mindmesh`
+
 ![the sensor field: 16 electrodes, graph edges, held-out wedge](docs/field.svg)
 
 This repository joins seven earlier projects. It is not a rewrite of them, and
@@ -25,6 +28,7 @@ each module says which one it came from and what was kept.
 
 | if you want to | go to |
 |---|---|
+| install it | `pip install mindmesh-bci`, then `import mindmesh`; the package page is [PyPI](https://pypi.org/project/mindmesh-bci/) |
 | see it run | [the cockpit](https://boogercheeseonrye.github.io/mindmesh/), which replays a recording, or `python -m mindmesh demo` for the live server |
 | read the result | [the paper](paper/arxiv.html), one page, with the negative results |
 | read every number on one page | [docs/results.html](https://boogercheeseonrye.github.io/mindmesh/docs/results.html), built from the bench |
@@ -35,6 +39,13 @@ each module says which one it came from and what was kept.
 | change something | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 ## Quick start
+
+```bash
+pip install mindmesh-bci        # the distribution is mindmesh-bci; the import is mindmesh
+python -m mindmesh selftest     # six checks, no data, no download
+```
+
+To work on the repository itself, install the checkout instead:
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
@@ -195,6 +206,23 @@ To publish a fork or a fresh copy, run `scripts/publish.sh` with a GitHub token
 in the environment, then `python -m mindmesh snapshot` to refresh the recorded
 run. Keep the token in a secret store, not in a file. To regenerate the snapshot,
 the bench file and both figures on GitHub, run the `refresh` workflow by hand.
+
+### PyPI
+
+The package is on PyPI as `mindmesh-bci`, version 0.1.0. The distribution name
+carries the `-bci` suffix because `mindmesh` was already taken on PyPI by an
+unrelated project. The import name is still `mindmesh`.
+
+`publish.yml` is manual. Raise `version` in `pyproject.toml` first, because PyPI
+refuses a version number twice. Then run the workflow by hand. It uploads with
+the repository secret `PYPI_API_TOKEN`; an empty secret falls back to a trusted
+publisher on PyPI.
+
+The no-secret path is a pending publisher with project `mindmesh-bci`, owner
+`BoogerCheeseOnRye`, repository `mindmesh`, workflow `publish.yml`, environment
+`pypi`. On 2026-12-10 PyPI answered that publisher with `invalid-publisher`
+four times while every field matched, so the first release used the token. That
+failure is not explained yet.
 
 ## Docs
 
