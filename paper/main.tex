@@ -56,6 +56,11 @@ RBF weights, per-edge angular harmonics and a learned gate.
 \textbf{Router.} Feature hashing over tool descriptions, cosine similarity and
 regex boosts. Ten tools, no model, no key, no network.
 
+\textbf{Catalogue and ledger.} The tool surface is a JSON file, checked at
+import, so a new tool changes no Python. Each seal or open can be appended to a
+hash-chained log: one JSON object per line, each holding the hash of the line
+before it, so a changed line breaks every hash after it.
+
 \textbf{Seal.} ChaCha20-Poly1305 with the consent record as the associated data,
 so a packet cannot be relabelled for another purpose.
 
