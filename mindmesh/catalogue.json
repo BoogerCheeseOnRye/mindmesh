@@ -1,0 +1,101 @@
+{
+  "name": "bci-surface",
+  "version": 1,
+  "note": "The tools a cockpit, a clinician tool or an agent can ask this stack to do. Edit this file, not the Python.",
+  "tools": [
+    {
+      "name": "embed_recording",
+      "description": "Turn a brain recording into encoder tokens for any downstream head.",
+      "triggers": ["embed", "tokens", "features", "encode", "eeg", "meg"],
+      "boost": "\\b(embed|tokeni[sz]e|features?)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "decode_sleep",
+      "description": "Classify the current sleep stage: wake, light, deep or rem.",
+      "triggers": ["sleep", "stage", "night", "hypnogram", "wake", "rem", "deep"],
+      "boost": "\\b(sleep|stage|hypnogram|rem)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "decode_intent",
+      "description": "Decode a motor intent (rest, left, right) for a control loop.",
+      "triggers": ["intent", "motor", "imagery", "left", "right", "control", "cursor"],
+      "boost": "\\b(intent|imagery|cursor|control)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "reconstruct_channels",
+      "description": "Fill channels from their neighbours with the geometry probe, and report R2.",
+      "triggers": ["reconstruct", "fill", "missing", "bad channel", "inpaint", "wedge"],
+      "boost": "\\b(reconstruct|inpaint|missing|bad)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "denoise_recording",
+      "description": "Reduce 1/f noise and line noise before embedding.",
+      "triggers": ["denoise", "noise", "clean", "filter", "artifact"],
+      "boost": "\\b(denoise|artifact|noise)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "compress_encoder",
+      "description": "Compress encoder weights to ternary or sparse for a small on-device model and report the ratio and fidelity.",
+      "triggers": [
+        "compress",
+        "quantise",
+        "quantize",
+        "ternary",
+        "prune",
+        "size",
+        "small",
+        "phone",
+        "mobile",
+        "memory",
+        "on device"
+      ],
+      "boost": "\\b(compress|quantis|quantiz|prune|ternary|small|phone|mobile|memory|bytes)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "export_consent",
+      "description": "Seal a recording with its consent record so it can only be opened for that purpose.",
+      "triggers": ["consent", "seal", "encrypt", "privacy", "export", "share", "gdpr"],
+      "boost": "\\b(consent|seal|encrypt|privacy|export)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "calibrate_session",
+      "description": "Run a short calibration and report per-channel signal quality.",
+      "triggers": ["calibrate", "setup", "quality", "impedance", "session"],
+      "boost": "\\b(calibrat|impedance|setup)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "stream_cockpit",
+      "description": "Open the live 3D cockpit view of the current session.",
+      "triggers": ["cockpit", "view", "visualise", "visualize", "stream", "three d"],
+      "boost": "\\b(cockpit|visualis|visualiz|stream)\\b",
+      "runs_on": "cpu"
+    },
+    {
+      "name": "benchmark_geometry",
+      "description": "Run the held-out wedge ablation for the channel graph.",
+      "triggers": ["benchmark", "ablation", "wedge", "geometry", "graph", "r2"],
+      "boost": "\\b(ablation|wedge|benchmark|r2)\\b",
+      "runs_on": "cpu"
+    }
+  ],
+  "demo_queries": [
+    { "query": "what sleep stage is this", "expects": "decode_sleep" },
+    { "query": "fill the bad channel from its neighbours", "expects": "reconstruct_channels" },
+    { "query": "make the encoder small enough for a phone", "expects": "compress_encoder" },
+    { "query": "seal this recording and share it", "expects": "export_consent" },
+    { "query": "open the 3d cockpit view", "expects": "stream_cockpit" },
+    { "query": "run the wedge ablation and report r2", "expects": "benchmark_geometry" },
+    { "query": "turn the recording into tokens", "expects": "embed_recording" },
+    { "query": "which way is the cursor going", "expects": "decode_intent" },
+    { "query": "clean up line noise first", "expects": "denoise_recording" },
+    { "query": "check impedance before we start", "expects": "calibrate_session" }
+  ]
+}
