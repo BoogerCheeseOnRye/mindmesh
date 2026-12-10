@@ -27,7 +27,8 @@ each module says which one it came from and what was kept.
 |---|---|
 | see it run | [the cockpit](https://boogercheeseonrye.github.io/mindmesh/), which replays a recording, or `python -m mindmesh demo` for the live server |
 | read the result | [the paper](paper/arxiv.html), one page, with the negative results |
-| read every number | [docs/bench.json](docs/bench.json), written by the bench |
+| read every number on one page | [docs/results.html](https://boogercheeseonrye.github.io/mindmesh/docs/results.html), built from the bench |
+| read every number as data | [docs/bench.json](docs/bench.json), written by the bench |
 | know what failed | [docs/NEGATIVES.md](docs/NEGATIVES.md) |
 | use it as a library | [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/API.md](docs/API.md) |
 | understand the consent format | [docs/CONSENT.md](docs/CONSENT.md) |
@@ -42,6 +43,10 @@ bash scripts/fetch_vendor.sh    # three.js r160, one file, for the 3D view
 python -m mindmesh bench        # every number below, measured here
 python -m mindmesh demo         # the cockpit on port 8080
 ```
+
+On GitHub, **Code > Codespaces > Create** gives the same thing without a local
+setup: the container installs the package, runs the self test and opens the
+cockpit on port 8080.
 
 No lockfile, no node, no build step. The 3D view uses a vendored `three.js` r160
 from `scripts/fetch_vendor.sh`, and falls back to a CDN copy when the vendor file
@@ -144,15 +149,16 @@ closing; the actions are printed, not applied.
 ```
 mindmesh/          the package: signals, geometry, compress, router, secure,
                    decode, pipeline, cockpit, snapshot, recording, bench, cli, commands
-tests/             27 checks, no network, no data
+tests/             37 checks, no network, no data
 index.html         the cockpit page, also the GitHub Pages home
 app.js, style.css  the cockpit client, no build step
 scripts/           figures.py, fetch_vendor.sh, publish.sh
 vendor/            three.js r160, fetched by scripts/fetch_vendor.sh
 snapshot.json      the recorded run the static site replays
 paper/             arxiv.html, main.tex, README.md
-docs/              index.html, doc.css, bench.json, field.svg, geometry.svg,
-                   API.md, CONSENT.md, NEGATIVES.md, ROADMAP.md, ATTRIBUTION.md
+docs/              index.html, results.html, doc.css, bench.json, field.svg,
+                   geometry.svg, API.md, CONSENT.md, NEGATIVES.md, ROADMAP.md,
+                   ATTRIBUTION.md
 .github/workflows/ refresh.yml, which rewrites the snapshot and the figures from the code
 ```
 
