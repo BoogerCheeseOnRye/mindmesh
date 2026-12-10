@@ -5,6 +5,10 @@ tool description is embedded the same way, and the cosine decides. Regex
 boosts handle the cases a bag of words cannot. The result is auditable: the
 same text always picks the same tool.
 
+The catalogue is data, not code: ``catalogue.json`` beside this file holds the
+tools and the ten authored queries. Edit that file to add a tool, and pass your
+own path to ``load_catalogue`` to run a different surface.
+
 ToolRx measured this and then corrected its own claim: routing cost is linear
 in catalogue size, roughly 7 ms for 50 tools on an Atom, not sub-millisecond.
 The numbers this module prints are measured here, on this machine.
@@ -13,13 +17,16 @@ The numbers this module prints are measured here, on this machine.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import re
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 DIM = 4096
 _WORD = re.compile(r"[a-z0-9_]+")
+DEFAULT_CATALOGUE = Path(__file__).with_name("catalogue.json")
 
 
 def _tokens(text: str) -> list[str]:
@@ -37,6 +44,7 @@ def embed(text: str, dim: int = DIM) -> "list[float]":
         idx = int.from_bytes(h[:4], "little") % dim
         sign = 1.0 if h[4] & 1 else -1.0
         vec[idx] += sign
+        # word bigrams keep "sleep stage" apart from "stage" and "sleep"
     for a, b in zip(toks, toks[1:]):
         h = hashlib.blake2b(f"{a}_{b}".encode(), digest_size=8).digest()
         idx = int.from_bytes(h[:4], "little") % dim
@@ -61,100 +69,108 @@ class Tool:
     def document(self) -> str:
         return " ".join([self.name.replace("_", " "), self.description, " ".join(self.triggers)])
 
-
-# The catalogue is the BCI surface: what a cockpit, a clinician tool or an
-# agent can ask this stack to do.
-TOOLS: tuple[Tool, ...] = (
-    Tool(
-        "embed_recording",
-        "Turn a brain recording into encoder tokens for any downstream head.",
-        ("embed", "tokens", "features", "encode", "eeg", "meg"),
-        boost=r"\b(embed|tokeni[sz]e|features?)\b",
-    ),
-    Tool(
-        "decode_sleep",
-        "Classify the current sleep stage: wake, light, deep or rem.",
-        ("sleep", "stage", "night", "hypnogram", "wake", "rem", "deep"),
-        boost=r"\b(sleep|stage|hypnogram|rem)\b",
-    ),
-    Tool(
-        "decode_intent",
-        "Decode a motor intent (rest, left, right) for a control loop.",
-        ("intent", "motor", "imagery", "left", "right", "control", "cursor"),
-        boost=r"\b(intent|imagery|cursor|control)\b",
-    ),
-    Tool(
-        "reconstruct_channels",
-        "Fill channels from their neighbours with the geometry probe, and report R2.",
-        ("reconstruct", "fill", "missing", "bad channel", "inpaint", "wedge"),
-        boost=r"\b(reconstruct|inpaint|missing|bad)\b",
-    ),
-    Tool(
-        "denoise_recording",
-        "Reduce 1/f noise and line noise before embedding.",
-        ("denoise", "noise", "clean", "filter", "artifact"),
-        boost=r"\b(denoise|artifact|noise)\b",
-    ),
-    Tool(
-        "compress_encoder",
-        "Compress encoder weights to ternary or sparse for a small on-device model and report the ratio and fidelity.",
-        (
-            "compress",
-            "quantise",
-            "quantize",
-            "ternary",
-            "prune",
-            "size",
-            "small",
-            "phone",
-            "mobile",
-            "memory",
-            "on device",
-        ),
-        boost=r"\b(compress|quantis|quantiz|prune|ternary|small|phone|mobile|memory|bytes)\b",
-    ),
-    Tool(
-        "export_consent",
-        "Seal a recording with its consent record so it can only be opened for that purpose.",
-        ("consent", "seal", "encrypt", "privacy", "export", "share", "gdpr"),
-        boost=r"\b(consent|seal|encrypt|privacy|export)\b",
-    ),
-    Tool(
-        "calibrate_session",
-        "Run a short calibration and report per-channel signal quality.",
-        ("calibrate", "setup", "quality", "impedance", "session"),
-        boost=r"\b(calibrat|impedance|setup)\b",
-    ),
-    Tool(
-        "stream_cockpit",
-        "Open the live 3D cockpit view of the current session.",
-        ("cockpit", "view", "visualise", "visualize", "stream", "three d"),
-        boost=r"\b(cockpit|visualis|visualiz|stream)\b",
-    ),
-    Tool(
-        "benchmark_geometry",
-        "Run the held-out wedge ablation for the channel graph.",
-        ("benchmark", "ablation", "wedge", "geometry", "graph", "r2"),
-        boost=r"\b(ablation|wedge|benchmark|r2)\b",
-    ),
-)
+    def as_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "description": self.description,
+            "triggers": list(self.triggers),
+            "boost": self.boost,
+            "boost_weight": self.boost_weight,
+            "runs_on": self.runs_on,
+        }
 
 
-# Ten authored queries, used by the bench and the cockpit's recorded replay.
-# Each one names the tool a person would expect. Rewrite them and the recall
-# number moves; that is the point of keeping them in one place.
-DEMO_QUERIES: tuple[tuple[str, str], ...] = (
-    ("what sleep stage is this", "decode_sleep"),
-    ("fill the bad channel from its neighbours", "reconstruct_channels"),
-    ("make the encoder small enough for a phone", "compress_encoder"),
-    ("seal this recording and share it", "export_consent"),
-    ("open the 3d cockpit view", "stream_cockpit"),
-    ("run the wedge ablation and report r2", "benchmark_geometry"),
-    ("turn the recording into tokens", "embed_recording"),
-    ("which way is the cursor going", "decode_intent"),
-    ("clean up line noise first", "denoise_recording"),
-    ("check impedance before we start", "calibrate_session"),
-)
+@dataclass(frozen=True)
+class Catalogue:
+    """One tool surface: the tools, and the queries used to score them."""
+
+    name: str
+    version: int
+    tools: tuple[Tool, ...]
+    demo_queries: tuple[tuple[str, str], ...]
+
+    def names(self) -> list[str]:
+        return [t.name for t in self.tools]
+
+    def by_name(self, name: str) -> Tool:
+        for tool in self.tools:
+            if tool.name == name:
+                return tool
+        raise KeyError(name)
+
+
+def load_catalogue(path: str | Path | None = None) -> Catalogue:
+    """Read and check a catalogue file.
+
+    Raises ``ValueError`` on anything that would route badly: a duplicate name, a
+    regex that does not compile, or a demo query that expects a tool that is not
+    in the catalogue.
+    """
+    source = Path(path) if path is not None else DEFAULT_CATALOGUE
+    raw = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("catalogue must be a JSON object")
+
+    tools: list[Tool] = []
+    names: set[str] = set()
+    for i, item in enumerate(raw.get("tools") or []):
+        if not isinstance(item, dict):
+            raise ValueError(f"tool {i} is not an object")
+        name = item.get("name")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"tool {i} needs a name")
+        if name in names:
+            raise ValueError(f"tool {name!r} appears twice")
+        names.add(name)
+        description = item.get("description")
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError(f"tool {name!r} needs a description")
+        triggers = item.get("triggers") or []
+        if not isinstance(triggers, list) or not all(isinstance(t, str) for t in triggers):
+            raise ValueError(f"tool {name!r}: triggers must be a list of strings")
+        boost = item.get("boost")
+        if boost is not None:
+            if not isinstance(boost, str):
+                raise ValueError(f"tool {name!r}: boost must be a regex string")
+            try:
+                re.compile(boost)
+            except re.error as exc:
+                raise ValueError(f"tool {name!r}: boost does not compile: {exc}") from None
+        tools.append(
+            Tool(
+                name=name,
+                description=description,
+                triggers=tuple(triggers),
+                boost=boost,
+                boost_weight=float(item.get("boost_weight", 0.25)),
+                runs_on=str(item.get("runs_on", "cpu")),
+            )
+        )
+    if not tools:
+        raise ValueError("catalogue needs at least one tool")
+
+    queries: list[tuple[str, str]] = []
+    for i, item in enumerate(raw.get("demo_queries") or []):
+        if not isinstance(item, dict):
+            raise ValueError(f"demo query {i} is not an object")
+        query, expects = item.get("query"), item.get("expects")
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError(f"demo query {i} needs a query")
+        if expects not in names:
+            raise ValueError(f"demo query {i} expects {expects!r}, which is not in the catalogue")
+        queries.append((query, expects))
+
+    return Catalogue(
+        name=str(raw.get("name", "catalogue")),
+        version=int(raw.get("version", 1)),
+        tools=tuple(tools),
+        demo_queries=tuple(queries),
+    )
+
+
+CATALOGUE = load_catalogue()
+TOOLS: tuple[Tool, ...] = CATALOGUE.tools
+DEMO_QUERIES: tuple[tuple[str, str], ...] = CATALOGUE.demo_queries
 
 
 @dataclass
@@ -187,6 +203,11 @@ class NeuroRouter:
 
     def __post_init__(self) -> None:
         self._vecs = {t.name: embed(t.document()) for t in self.tools}
+
+    @classmethod
+    def from_catalogue(cls, path: str | Path, top_k: int = 3) -> "NeuroRouter":
+        """Route over the tools in another catalogue file."""
+        return cls(tools=load_catalogue(path).tools, top_k=top_k)
 
     def route(self, query: str, top_k: int | None = None) -> RouteResult:
         k = max(1, min(top_k or self.top_k, len(self.tools)))
