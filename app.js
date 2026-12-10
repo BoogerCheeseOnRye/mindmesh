@@ -145,17 +145,23 @@ const scene3 = (() => {
       const dir = m.userData.base.clone().normalize();
       m.position.copy(dir.multiplyScalar(1.06 + t * 0.05));
     });
+    if (still) renderer.render(scene, camera);
   }
 
+  // A reader who asks the system for less motion gets a still picture that
+  // redraws when new numbers arrive, not a spinning one.
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function loop() {
-    requestAnimationFrame(loop);
-    group.rotation.y += (rotY - group.rotation.y) * 0.08;
-    group.rotation.x += (rotX - group.rotation.x) * 0.08;
-    if (!drag) rotY += 0.0016;
+    if (!still) requestAnimationFrame(loop);
+    if (!still) {
+      group.rotation.y += (rotY - group.rotation.y) * 0.08;
+      group.rotation.x += (rotX - group.rotation.x) * 0.08;
+      if (!drag) rotY += 0.0016;
+    }
     renderer.render(scene, camera);
   }
   loop();
-  return { update };
+  return { update, still };
 })();
 
 // ---- 2D strip -------------------------------------------------------------
