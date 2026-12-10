@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mindmesh"
+name = "mindmesh-bci"
 version = "0.1.0"
 description = "On-device brain-computer interface stack: encode, decode, compress, route and seal brain recordings"
 readme = "README.md"
