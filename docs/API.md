@@ -73,6 +73,58 @@ why.
 
 Same text, same tools, same order, every time. No network, no model, no key.
 
+## The tool catalogue
+
+The tool surface is data. `mindmesh/catalogue.json` holds every tool and the ten
+authored queries that the bench scores:
+
+```json
+{
+  "name": "bci-surface",
+  "version": 1,
+  "tools": [
+    {
+      "name": "decode_sleep",
+      "description": "Classify the current sleep stage: wake, light, deep or rem.",
+      "triggers": ["sleep", "stage", "hypnogram"],
+      "boost": "\\b(sleep|stage|hypnogram|rem)\\b",
+      "boost_weight": 0.25,
+      "runs_on": "cpu"
+    }
+  ],
+  "demo_queries": [
+    { "query": "what sleep stage is this", "expects": "decode_sleep" }
+  ]
+}
+```
+
+| field | required | meaning |
+|---|---|---|
+| `name` | yes | unique in the file; the identifier a result returns |
+| `description` | yes | one sentence, embedded with the triggers to form the document |
+| `triggers` | no | extra words that pull the document toward a request |
+| `boost` | no | regex; each hit adds `boost_weight` up to two hits |
+| `boost_weight` | no | default `0.25` |
+| `runs_on` | no | default `cpu`; a label for a client, not a scheduler |
+| `demo_queries` | no | `{query, expects}`, where `expects` must name a tool in the file |
+
+The loader checks all of that and raises `ValueError` on a duplicate name, an
+empty description, a regex that does not compile, or a query that expects a
+missing tool. A bad catalogue fails at import, not at the first request.
+
+To route over your own surface, keep the file and change nothing else:
+
+```bash
+python -m mindmesh route "check the electrode impedance" --catalogue my-tools.json
+```
+
+```python
+from mindmesh import NeuroRouter
+
+router = NeuroRouter.from_catalogue("my-tools.json")
+router.route("check the electrode impedance").as_dict()
+```
+
 ## Static host
 
 On GitHub Pages there is no Python process, so `api/*` returns 404 and the page
