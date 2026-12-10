@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>MindMesh: one on-device path from a brain recording to an action</title>
+<meta name="description" content="Preprint: an on-device brain-computer interface stack with a geometry-aware channel graph, a ternary codec, a deterministic router and a consent-bound archive. Negative results included." />
 <link rel="stylesheet" href="../docs/doc.css" />
 </head>
 <body>
@@ -22,42 +23,81 @@ Preprint, December 2026.</p>
 
 <h2>Abstract</h2>
 <p>A brain-computer interface stack usually arrives as a foundation model, a
-decoder, a transport and a screen, each with its own runtime. This note
-describes one stack that runs on a laptop: an encoder, a geometry-aware channel
-graph for drop-out, a ternary codec, a deterministic router and a
-consent-bound archive. Every number comes from one bench run on synthetic
-signals. The headline is modest: the graph is worth about 0.05 squared
+decoder, a transport and a screen, each with its own runtime and its own claim.
+This note describes one stack that runs in one Python process on a laptop: an
+encoder, a geometry-aware channel graph for drop-out, a ternary codec for size,
+a deterministic router for tool choice, and a consent-bound archive for
+sharing. Every number comes from one bench run on signals the repository
+generates itself. The headline is modest: the graph is worth about 0.05 squared
 correlation over a global mean, and the angular term that helped an earlier
 drawing project hurts here.</p>
 
-<h2>Measured</h2>
+<h2>1 System</h2>
+<p>Six stages in one object. A two-second window is band-passed into five bands,
+encoded into patch tokens, decoded by two small heads, routed to one of ten
+tools, and optionally sealed with a consent record. A confidence gate below 0.5
+holds the action rather than guessing, and the log says why. The command line,
+the tests, the 3D cockpit and the recorded replay all read the same dictionary,
+so the demo cannot drift from the code.</p>
+
+<h2>2 Method</h2>
+<p>The channel probe holds out one contiguous angular sector of four channels
+and rotates it to fourteen positions, so a held-out channel is never scored by a
+model that saw it. The score is squared correlation, not variance explained:
+channels differ in level for boring reasons, and a level offset should not
+decide whether a reconstruction carries the trace. Three probes are compared: the
+channel's own coordinates, those plus the mean of observed channels, and those
+plus gated neighbours with an angular edge bias.</p>
+
+<h2>3 Results</h2>
+<p>Table 1. Held-out sector, squared correlation. <em>Generated signals, seed 0.</em></p>
 <table>
-  <thead><tr><th>what</th><th>result</th></tr></thead>
+  <thead><tr><th>probe</th><th>score</th></tr></thead>
   <tbody>
-    <tr><td>held-out sector, neighbours</td><td>0.260 r2 (global 0.209, position 0.000)</td></tr>
-    <tr><td>angles dropped</td><td>0.373 r2</td></tr>
-    <tr><td>ternary codec</td><td>20.5x, 1.56 bits/weight, cosine 0.962</td></tr>
-    <tr><td>sleep stage</td><td>0.75 accuracy (chance 0.25)</td></tr>
-    <tr><td>motor intent</td><td>0.89 accuracy (chance 0.33)</td></tr>
-    <tr><td>router, 10 tools</td><td>1.00 recall@3, 1.95 ms p50</td></tr>
-    <tr><td>sealed record</td><td>27 B to 381 B, digest 2f7e3f64dcf23188</td></tr>
+    <tr><td>position only</td><td>0.000</td></tr>
+    <tr><td>position and global mean</td><td>0.209</td></tr>
+    <tr><td>position, global mean, gated neighbours</td><td><strong>0.260</strong></td></tr>
   </tbody>
 </table>
 
-<h2>What did not work</h2>
-<p>Angular harmonics cost 0.11 r2 at this scale and flip sign across seeds. The
-RBF gate changed nothing on a 6-neighbour graph. Per-channel intercepts fit
-the observed channels and broke the held-out ones. A raw 200 Hz envelope swung
-from +0.45 to -6.0 across seeds.</p>
+<p>Table 2. Ablation. <em>Same split and seed; lower is worse.</em></p>
+<table>
+  <thead><tr><th>variant</th><th>score</th></tr></thead>
+  <tbody>
+    <tr><td>full</td><td>0.260</td></tr>
+    <tr><td>angles dropped</td><td>0.373</td></tr>
+    <tr><td>gate dropped</td><td>0.260</td></tr>
+  </tbody>
+</table>
 
-<h2>Limits</h2>
-<p>Synthetic signals, one seed, 16 channels. The codec numbers are weight-space
-only: accuracy after decompression is unmeasured. No clinical claim, no real
-participant, no NeuralBench result.</p>
+<p>Table 3. Codec, heads and router. <em>Encoder-shaped random weights; sessions
+split by seed.</em></p>
+<table>
+  <thead><tr><th>what</th><th>result</th></tr></thead>
+  <tbody>
+    <tr><td>ternary</td><td>20.5x, 1.56 bits per weight, cosine 0.962</td></tr>
+    <tr><td>sleep stage</td><td>0.75 accuracy, chance 0.25</td></tr>
+    <tr><td>motor intent</td><td>0.89 accuracy, chance 0.33</td></tr>
+    <tr><td>router, ten tools</td><td>1.00 recall@3, 1.95 ms p50</td></tr>
+    <tr><td>sealed record</td><td>27 bytes to 381 bytes</td></tr>
+  </tbody>
+</table>
+
+<h2>4 What did not work</h2>
+<p>The angular harmonics cost 0.11 at this scale and flip sign across seeds. The
+distance gate changed nothing on a six-neighbour graph. Per-channel intercepts
+fit the observed channels and broke the held-out ones. A raw 200 Hz envelope
+swung from +0.45 to -6.0 across seeds, which is why the metric moved to a 0.2 s
+RMS envelope with squared correlation.</p>
+
+<h2>5 Limits</h2>
+<p>Synthetic signals, one seed, sixteen channels. The codec numbers are
+weight-space only: whether a compressed encoder still decodes is unmeasured. No
+clinical claim, no real participant, no benchmark result on real recordings.</p>
 
 <h2>References</h2>
-<p>Banville et al., Universal Brain Model, 2026. RFC 8439. Earlier repositories
-by the same author, listed in
+<p>Banville et al., Universal Brain Model, 2026. RFC 8439, ChaCha20 and
+Poly1305. Earlier repositories by the same author, listed in
 <a href="../docs/ATTRIBUTION.md">ATTRIBUTION.md</a>.</p>
 
 <footer class="doc">
