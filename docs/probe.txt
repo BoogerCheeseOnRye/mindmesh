@@ -1,0 +1,1 @@
+probe: seal(body, consent, "static-demo-key")
