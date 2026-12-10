@@ -50,14 +50,49 @@ for anything else.
   leak through timing. Use a vetted library for production.
 - **No key management.** No rotation, revocation, escrow or recovery. A lost
   phrase is a lost record.
-- **No ledger.** Nothing records who opened what. A consent ledger is roadmap
-  item 5, and it is not here.
+- **No revocation.** The ledger can log a `revoke` event, and an archive with an
+  expired date is your verifier's job to reject. Nothing here enforces either.
 - **No post-quantum protection.** The header names its algorithm so a hybrid
   KEM can be added without changing the container. This release has none.
 - **No encryption at rest on device.** The signal lives in memory until it is
   sealed or discarded.
 - **No claim of de-identification.** A 16-channel recording can still identify
   a person. Sealing is not anonymising.
+
+## The ledger
+
+`mindmesh/ledger.py` answers the other half of the question: not only *was this
+opened for that purpose*, but *who opened it, when, and was the log edited*.
+
+One file, one JSON object per line, one chain. Each entry holds `seq`, `prev`,
+`at`, `action`, `subject`, `purpose`, `consent_digest`, `payload_sha256`, `note`
+and `hash`. The hash is SHA-256 over the previous hash plus the canonical entry,
+so changing one byte breaks every hash after it. The payload never enters the
+log: only its SHA-256, the purpose and the consent digest.
+
+```bash
+python -m mindmesh ledger consent.log --append --action open \
+    --subject s-1 --purpose research --digest 2f7e3f64dcf23188
+python -m mindmesh ledger consent.log          # verify; exit 1 on a broken chain
+```
+
+```python
+from mindmesh import Consent, Ledger
+
+log = Ledger("consent.log")
+out = log.log_seal(Consent("s-1", "research"), payload, phrase)
+log.verify()   # {'ok': True, 'entries': 1, 'head': '8b1f...', 'problems': []}
+```
+
+`verify()` recomputes the chain and reports every problem it finds: a gap in
+`seq`, a `prev` that does not match, a hash that does not match its content, or
+an unknown action. It does not raise on a bad chain; it returns a report, so a
+checker can print it.
+
+What the ledger is not: it is not notarised, not anchored anywhere, and a person
+who can rewrite the whole file can rebuild the whole chain. It makes a quiet
+edit detectable, not impossible. Copy the head hash somewhere else and that
+changes.
 
 ## Measured
 
